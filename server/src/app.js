@@ -20,6 +20,13 @@ app.use((err, req, res, next) => {
     return enviarErro(res, 400, 'JSON_INVALIDO', 'O corpo da requisição não é um JSON válido.');
   }
 
+  // Falha do banco (arquivo inacessível, tabela ausente, constraint...).
+  // O detalhe técnico vai só para o log; o cliente recebe uma mensagem genérica.
+  if (typeof err.code === 'string' && err.code.startsWith('SQLITE')) {
+    console.error('Erro de banco de dados:', err.code, err.message);
+    return enviarErro(res, 500, 'ERRO_BANCO', 'Erro ao acessar o banco de dados.');
+  }
+
   console.error(err);
   enviarErro(res, 500, 'ERRO_INTERNO', 'Erro interno do servidor.');
 });

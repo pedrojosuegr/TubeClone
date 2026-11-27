@@ -1,7 +1,7 @@
 // src/routes/videos.js
 // Rotas do recurso /videos.
 import { Router } from 'express';
-import * as store from '../store.js';
+import * as repositorio from '../repositorio.js';
 import { validarVideo, extrairCampos } from '../validacao.js';
 import { enviarErro } from '../erro.js';
 
@@ -15,7 +15,7 @@ router.param('id', (req, res, next, valor) => {
     return enviarErro(res, 400, 'ID_INVALIDO', 'O id deve ser um número inteiro positivo.');
   }
 
-  req.video = store.buscar(id);
+  req.video = repositorio.buscar(id);
   if (!req.video) {
     return enviarErro(res, 404, 'VIDEO_NAO_ENCONTRADO', 'Não existe vídeo com o id ' + id + '.');
   }
@@ -25,7 +25,7 @@ router.param('id', (req, res, next, valor) => {
 
 // GET /videos — lista todos
 router.get('/', (req, res) => {
-  res.json(store.listar());
+  res.json(repositorio.listar());
 });
 
 // GET /videos/:id — consulta individual
@@ -40,7 +40,7 @@ router.post('/', (req, res) => {
     return enviarErro(res, 400, 'VALIDACAO', 'Dados inválidos.', erros);
   }
 
-  const video = store.criar(extrairCampos(req.body));
+  const video = repositorio.criar(extrairCampos(req.body));
   res.status(201).location('/videos/' + video.id).json(video);
 });
 
@@ -51,12 +51,12 @@ router.put('/:id', (req, res) => {
     return enviarErro(res, 400, 'VALIDACAO', 'Dados inválidos.', erros);
   }
 
-  res.json(store.atualizar(req.video.id, extrairCampos(req.body)));
+  res.json(repositorio.atualizar(req.video.id, extrairCampos(req.body)));
 });
 
 // DELETE /videos/:id — exclui
 router.delete('/:id', (req, res) => {
-  store.remover(req.video.id);
+  repositorio.remover(req.video.id);
   res.status(204).end();
 });
 
