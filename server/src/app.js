@@ -6,6 +6,17 @@ import { enviarErro } from './erro.js';
 
 const app = express();
 
+// CORS: o cliente roda em outra porta (Live Server, 5500) e o navegador
+// bloqueia a chamada sem estes cabeçalhos. A requisição OPTIONS que o
+// navegador envia antes de PUT e DELETE é respondida aqui, com 204.
+app.use((req, res, next) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json());
 app.use('/videos', videosRouter);
 
