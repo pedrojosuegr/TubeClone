@@ -6,9 +6,9 @@ Projeto didático de uma plataforma de vídeos inspirada no YouTube, desenvolvid
 
 ## Sobre o projeto
 
-O projeto consiste em uma aplicação web de compartilhamento de vídeos, inspirada no YouTube. A aplicação conta com tela de login, uma tela inicial com lista de vídeos públicos e pesquisa, uma tela de "seu canal" (onde o usuário pode publicar vídeos) e a tela de exibição do vídeo.
+O projeto é uma aplicação web de compartilhamento de vídeos, inspirada no YouTube. O usuário entra com e-mail e senha, vê os vídeos públicos de todos os canais, pesquisa por título, abre um vídeo para assistir e curtir, e gerencia o próprio canal, onde publica arquivos MP4 e edita ou exclui os vídeos que publicou.
 
-O objetivo principal não é criar um produto pronto para produção, e sim servir como um projeto de estudo, evoluindo em etapas que cobrem desde a estruturação semântica em HTML até a construção de uma aplicação completa com back-end, persistência e framework front-end.
+O objetivo principal não é criar um produto pronto para produção, e sim servir como um projeto de estudo, evoluindo em etapas que cobrem desde a estruturação semântica em HTML até uma aplicação completa com back-end, persistência e framework front-end.
 
 ## Problema
 
@@ -20,92 +20,89 @@ Desenvolver, em etapas, uma aplicação de vídeos simplificada que permita:
 - Praticar HTML semântico, CSS responsivo e JavaScript;
 - Evoluir para modularização, comunicação assíncrona e consumo de API REST;
 - Implementar persistência e operações CRUD com banco de dados;
-- Reescrever a interface com um framework front-end;
+- Reimplementar a interface com um framework front-end;
 - Organizar o projeto arquiteturalmente;
 - Aplicar boas práticas de versionamento, documentação e testes ao longo do processo.
 
-## Principais funcionalidades
+## Funcionalidades
 
-- Login de usuário (simulado, sem autenticação real)
-- Listagem de vídeos públicos
+- Login de usuário, conferido contra o banco de dados
+- Listagem dos vídeos públicos de todos os canais
 - Pesquisa de vídeos por título
-- Publicação de vídeos
-- Edição e exclusão de vídeos
-- Tela de exibição do vídeo
+- Tela do vídeo, com reprodução do arquivo e curtida
+- Canal do usuário, com publicação de vídeos em MP4
+- Edição e exclusão dos próprios vídeos
 
 ## Domínio
-
-Os principais conceitos do sistema são:
 
 ```
 Usuário
    |
-   └── possui
-        |
-        ▼
-      Canal
-        |
-        └── contém
-             |
-             ▼
-          Vídeo
+   ├── possui ──────────► Canal ──── contém ────► Vídeo
+   |                                                ▲
+   └── curte ──────────────────────────────────────┘
 ```
 
-O relacionamento **Canal 1 : N Vídeo** é o que está implementado no banco de dados (Etapa 07). Usuário e Inscrição fazem parte do domínio, mas ainda não têm tabela nem endpoints.
+Um usuário possui um canal; um canal contém vários vídeos; um usuário curte um vídeo no máximo uma vez. **Inscrição** faz parte do domínio pensado na Etapa 01, mas ainda não foi implementada.
 
-## Entidades principais
+## Entidades
 
-- **Usuário** — quem acessa a aplicação, se autentica e interage com o conteúdo *(ainda não implementada)*
-- **Canal** — pertence a um usuário e reúne os vídeos publicados por ele
-- **Vídeo** — conteúdo publicado em um canal, alvo de pesquisa e exibição
-- **Inscrição** — relação entre um usuário e um canal que ele acompanha *(ainda não implementada)*
+| Entidade | Descrição | Tabela |
+|---|---|---|
+| **Usuário** | Quem acessa a aplicação e publica vídeos | `usuarios` |
+| **Canal** | Pertence a um usuário e reúne os vídeos dele | `canais` |
+| **Vídeo** | Conteúdo publicado em um canal, com um arquivo MP4 | `videos` |
+| **Curtida** | Reação de um usuário a um vídeo | `curtidas` |
+| **Inscrição** | Relação entre um usuário e um canal que ele acompanha | *ainda não implementada* |
 
 ## Tecnologias
 
 | Camada | Tecnologia |
 |---|---|
-| Interface (Etapa 08) | Vue 3, carregado como módulo ES, sem etapa de build |
-| Interface (Etapas 02 a 05) | HTML5, CSS3 e JavaScript puro com módulos ES |
+| Interface | Vue 3, carregado como módulo ES, sem etapa de build |
 | API | Node.js com Express 5 |
+| Upload de arquivo | multer |
 | Banco de dados | SQLite, pelo driver `better-sqlite3` |
+| Senhas | `scrypt`, do módulo `crypto` do Node |
 | Testes da API | Coleção Postman / Newman |
 
-## Arquitetura atual
+## Arquitetura
 
 ```
-┌─────────────────────────────────┐
-│   Front-end (client-vue/)       │
-│   Vue 3 — componentes e estado  │
-└─────────────────────────────────┘
-                |
-           HTTP / JSON
-                |
-                ▼
-┌─────────────────────────────────┐
-│   API REST (server/src/)        │
-│   Express — rotas e validação   │
-└─────────────────────────────────┘
-                |
-                ▼
-┌─────────────────────────────────┐
-│   Repositório (repositorio.js)  │
-│   Único módulo que escreve SQL  │
-└─────────────────────────────────┘
-                |
-                ▼
-┌─────────────────────────────────┐
-│   Persistência — SQLite         │
-│   server/data/tubeclone.db      │
-└─────────────────────────────────┘
+┌─────────────────────────────────────┐
+│   Front-end (client/)               │
+│   Vue 3 — componentes e estado      │
+└─────────────────────────────────────┘
+                 |
+            HTTP / JSON
+                 |
+                 ▼
+┌─────────────────────────────────────┐
+│   API REST (server/src/)            │
+│   Express — rotas, autenticação,    │
+│   validação e upload                │
+└─────────────────────────────────────┘
+                 |
+                 ▼
+┌─────────────────────────────────────┐
+│   Repositório (repositorio.js)      │
+│   Único módulo que escreve SQL      │
+└─────────────────────────────────────┘
+                 |
+                 ▼
+┌─────────────────────────────────────┐
+│   Persistência                      │
+│   SQLite: server/data/tubeclone.db  │
+│   Arquivos: server/data/videos/     │
+└─────────────────────────────────────┘
 ```
 
 ## Estrutura do projeto
 
 ```
 /
-├── client/        → interface em JavaScript puro (Etapas 02 a 05)
-├── client-vue/    → interface em Vue 3 (Etapa 08) — é a interface atual
-├── server/        → API REST e acesso ao banco
+├── client/        → interface em Vue 3
+├── server/        → API REST, autenticação e acesso ao banco
 ├── docs/          → documentação de cada etapa e evidências
 └── README.md
 ```
@@ -125,37 +122,44 @@ npm install
 npm start
 ```
 
-A API sobe em `http://localhost:3000`. O banco é criado sozinho na primeira execução, em `server/data/tubeclone.db`, já com vídeos de exemplo. Para recriá-lo do zero, pare o servidor e apague esse arquivo.
+A API sobe em `http://localhost:3000`. Na primeira execução o banco é criado em `server/data/tubeclone.db`, com dois usuários, dois canais e cinco vídeos de exemplo, e os arquivos de exemplo são copiados para `server/data/videos/`. Para recriar tudo do zero, pare o servidor e apague a pasta `server/data/`.
 
 ### 2. Interface
 
-Abra `client-vue/index.html` com o Live Server (botão **Go Live** do VS Code), normalmente em `http://localhost:5500`. A API precisa estar rodando: todos os dados vêm dela.
+Abra `client/index.html` com o Live Server (botão **Go Live** do VS Code), normalmente em `http://localhost:5500`. A API precisa estar rodando: todos os dados vêm dela.
 
-A interface antiga, em JavaScript puro, continua funcionando em `client/index.html`; ela usa o JSON local `client/data/videos.json`, não a API.
+### Usuários de teste
 
-### Endpoints
-
-| Método | Rota | O que faz |
+| E-mail | Senha | Canal |
 |---|---|---|
-| `GET` | `/videos` | Lista todos os vídeos |
-| `GET` | `/videos/:id` | Consulta um vídeo |
-| `POST` | `/videos` | Cria um vídeo |
-| `PUT` | `/videos/:id` | Altera um vídeo |
-| `DELETE` | `/videos/:id` | Exclui um vídeo |
+| `pedro@tubeclone.com` | `1234` | Canal de Pedro |
+| `ana@tubeclone.com` | `1234` | Canal da Ana |
 
-Detalhes dos formatos e dos códigos de erro em `docs/etapa-06.md`.
+## API
+
+A referência completa das rotas, do formato de autenticação e dos códigos de erro está em **`docs/api.md`**. Em resumo:
+
+| Método | Rota | Precisa de login |
+|---|---|---|
+| `POST` | `/sessao` | não (é o login) |
+| `DELETE` | `/sessao` | sim |
+| `GET` | `/videos`, `/videos?canal=<id>`, `/videos/:id` | não |
+| `POST` | `/videos` | sim |
+| `PUT` / `DELETE` | `/videos/:id` | sim, e ser o dono |
+| `POST` / `DELETE` | `/videos/:id/curtida` | sim |
+| `GET` | `/arquivos/<arquivo>` | não |
 
 ## Testes
 
-A API é testada pela coleção Postman em `docs/api/TubeClone.postman_collection.json`, que cobre o CRUD completo e os erros de validação (9 requisições, 13 verificações). Com o servidor rodando:
+A API é testada pela coleção Postman em `docs/api/TubeClone.postman_collection.json`, que cobre o login, o CRUD completo com upload, as curtidas e os casos de erro — 16 requisições e 34 verificações. Com o servidor rodando:
 
 ```bash
-# pelo Postman: importar a coleção e usar o Runner
-# ou, pela linha de comando:
-npx newman run docs/api/TubeClone.postman_collection.json
+# a requisição de publicar envia um arquivo, por isso o --working-dir,
+# que deve apontar para uma pasta contendo um arquivo chamado exemplo.mp4
+npx newman run docs/api/TubeClone.postman_collection.json --working-dir .
 ```
 
-A jornada completa da interface (consultar, visualizar, criar, editar e excluir) foi verificada no navegador; as telas estão em `docs/evidencias/etapa-08/`.
+A jornada completa da interface, do login até a exclusão, foi verificada no navegador; as telas estão em `docs/evidencias/etapa-08/`.
 
 ## Versionamento
 
@@ -174,13 +178,18 @@ O projeto é dividido em 10 etapas, cada uma marcada com uma tag Git (`etapa-01`
 | 09 | Organização arquitetural | — |
 | 10 | Qualidade, versionamento e release candidate | — |
 
+A interface em JavaScript puro das Etapas 02 a 05 foi substituída pela versão em Vue na Etapa 08. O código dela continua acessível pelas tags `etapa-02` a `etapa-07`.
+
 ## Decisões e limitações
 
-- **SQLite** foi escolhido por não exigir servidor de banco instalado; a justificativa completa está em `docs/etapa-07.md`.
-- **Vue 3 sem build**: o framework está versionado em `client-vue/vendor/`, então não há `npm install` nem `node_modules` no front-end. A justificativa está em `docs/etapa-08.md`.
-- **Não há autenticação real.** A tela de login não valida credenciais contra o servidor, e não existe tabela de usuários.
-- **Não há upload de arquivo de vídeo.** O que se publica é o registro do vídeo (título, descrição e canal), não o arquivo.
-- Comentários e curtidas foram retirados do escopo para simplificar o projeto.
+- **SQLite** foi escolhido por não exigir servidor de banco instalado; a justificativa está em `docs/etapa-07.md`.
+- **Vue 3 sem build**: o framework está versionado em `client/vendor/`, então não há `npm install` nem `node_modules` no front-end. A justificativa está em `docs/etapa-08.md`.
+- **O arquivo de vídeo não é guardado no banco.** Vai para `server/data/videos/` e o banco guarda só o nome. Binário dentro do banco incha o arquivo e deixa as consultas lentas.
+- **A autenticação é didática.** A senha é guardada com hash, mas o token não expira, não há recuperação de senha nem proteção contra tentativas repetidas de login.
+- **Não há tela de cadastro.** Os usuários são criados junto com o banco, pelo `seed.sql`.
+- **O CORS está liberado para qualquer origem.** Em produção se restringiria ao domínio do front-end.
+- **A busca filtra no cliente**, sobre a lista já carregada. Com muitos vídeos, o certo seria filtrar no servidor.
+- **Comentários e inscrições** não fazem parte do escopo implementado.
 
 ## Responsabilidade sobre as informações
 

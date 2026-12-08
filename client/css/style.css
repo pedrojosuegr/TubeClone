@@ -1,20 +1,17 @@
 /* =========================================================
    TubeClone — style.css
-   Organização do arquivo:
    1. Variáveis (design tokens)
-   2. Reset básico
-   3. Layout global (header, nav, main, footer)
-   4. Formulários e botões
-   5. Página de login
-   6. Página inicial (busca + listagem de vídeos)
-   7. Página do canal (upload + lista de vídeos)
-   8. Página do vídeo (player)
-   9. Media queries (breakpoints responsivos)
+   2. Reset e base
+   3. Cabeçalho, navegação e rodapé
+   4. Botões e formulários
+   5. Tela de login
+   6. Busca, grade e cartões
+   7. Tela do vídeo
+   8. Mensagens de estado
+   9. Responsivo
    ========================================================= */
 
-/* ---------------------------------------------------------
-   1. Variáveis
-   --------------------------------------------------------- */
+/* --------------------------------------------- 1. Variáveis */
 :root {
   --color-bg: #f5f5f7;
   --color-surface: #ffffff;
@@ -24,6 +21,7 @@
   --color-primary-dark: #55209f;
   --color-border: #e2e2e6;
   --color-error: #c0392b;
+  --color-ok: #1e7a4b;
 
   --spacing-xs: 0.5rem;
   --spacing-sm: 1rem;
@@ -32,18 +30,11 @@
 
   --radius: 8px;
   --max-width: 1200px;
-
   --font-base: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-/* ---------------------------------------------------------
-   2. Reset básico
-   --------------------------------------------------------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* ------------------------------------------- 2. Reset e base */
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -53,380 +44,266 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3 {
-  line-height: 1.2;
-}
+h1, h2, h3 { line-height: 1.2; }
+h2 { font-size: 1.25rem; margin: var(--spacing-md) 0 var(--spacing-sm); }
 
-a {
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-img, video {
-  max-width: 100%;
-  display: block;
-}
-
-/* ---------------------------------------------------------
-   3. Layout global
-   --------------------------------------------------------- */
-.site-header {
+/* ------------------------- 3. Cabeçalho, navegação e rodapé */
+.cabecalho {
   background-color: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
 }
 
-.header-inner {
+.cabecalho__interno {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: var(--spacing-sm) var(--spacing-md);
-
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
 }
 
-.site-header h1 {
-  font-size: 1.4rem;
-  color: var(--color-primary);
-  margin: 0;
-}
+.cabecalho h1 { margin: 0; font-size: 1.4rem; color: var(--color-primary); }
 
-.main-nav .nav-list {
+.navegacao {
   list-style: none;
+  display: flex;
+  gap: var(--spacing-sm);
   margin: 0;
   padding: 0;
+}
 
+.navegacao a {
+  color: var(--color-text);
+  text-decoration: none;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius);
+}
+
+.navegacao a:hover { background-color: rgba(109, 40, 217, 0.08); }
+
+.navegacao a.ativo {
+  color: var(--color-primary);
+  font-weight: 600;
+  background-color: rgba(109, 40, 217, 0.12);
+}
+
+.cabecalho__usuario {
+  margin-left: auto;
   display: flex;
-  gap: var(--spacing-md);
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-muted);
 }
 
-/* fallback de espaçamento para navegadores sem suporte a "gap" em flexbox */
-.main-nav .nav-list li {
-  margin-left: var(--spacing-md);
-}
-
-.main-nav .nav-list li:first-child {
-  margin-left: 0;
-}
-
-.page-main {
+.pagina {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: var(--spacing-md);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
 }
 
-.site-footer {
-  border-top: 1px solid var(--color-border);
-  margin-top: var(--spacing-lg);
+.rodape {
+  max-width: var(--max-width);
+  margin: 0 auto;
   padding: var(--spacing-md);
-  text-align: center;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
-/* ---------------------------------------------------------
-   4. Formulários e botões
-   --------------------------------------------------------- */
-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-label {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-input,
-textarea {
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-family: inherit;
-  font-size: 1rem;
-  width: 100%;
-}
-
-input:focus,
-textarea:focus {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
-}
-
+/* --------------------------------- 4. Botões e formulários */
 button {
-  align-self: flex-start;
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
   background-color: var(--color-primary);
   color: #fff;
-  border: none;
-  border-radius: var(--radius);
-  padding: 0.65rem 1.3rem;
-  font-size: 1rem;
-  font-weight: 600;
   cursor: pointer;
 }
 
-button:hover {
-  background-color: var(--color-primary-dark);
-}
+button:hover:not(:disabled) { background-color: var(--color-primary-dark); }
+button:disabled { opacity: 0.6; cursor: default; }
 
-/* Mensagem de erro de validação, exibida/atualizada via JavaScript */
-.field-error {
-  display: block;
+.botao--secundario { background-color: transparent; color: var(--color-primary); }
+.botao--secundario:hover:not(:disabled) { background-color: rgba(109, 40, 217, 0.08); }
+
+.botao--perigo {
+  background-color: transparent;
+  border-color: var(--color-error);
   color: var(--color-error);
-  font-size: 0.85rem;
-  min-height: 1.1rem;
+}
+.botao--perigo:hover:not(:disabled) { background-color: rgba(192, 57, 43, 0.08); }
+
+.botao--curtido { background-color: var(--color-ok); border-color: var(--color-ok); }
+.botao--curtido:hover:not(:disabled) { background-color: #176038; }
+
+.botao--largo { width: 100%; }
+
+input, textarea {
+  font: inherit;
+  width: 100%;
+  max-width: 460px;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
 }
 
-/* Estado vazio, exibido via JavaScript quando uma lista não tem itens */
-.empty-state {
-  color: var(--color-text-muted);
-  font-style: italic;
+input[type="file"] { padding: 0.35rem; }
+input:focus, textarea:focus { outline: 2px solid var(--color-primary); }
+
+.campo { margin-bottom: var(--spacing-sm); }
+.campo label { display: block; margin-bottom: var(--spacing-xs); font-weight: 600; }
+.campo__erro { margin: var(--spacing-xs) 0 0; color: var(--color-error); font-size: 0.9rem; }
+.campo__dica { margin: var(--spacing-xs) 0 0; color: var(--color-text-muted); font-size: 0.9rem; }
+
+.formulario {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--spacing-md);
+  max-width: 560px;
 }
 
-/* ---------------------------------------------------------
-   5. Página de login
-   --------------------------------------------------------- */
-body.login-page .page-main {
-  min-height: calc(100vh - 70px);
+.formulario h2 { margin-top: 0; }
+.formulario__acoes { display: flex; gap: var(--spacing-xs); flex-wrap: wrap; }
+
+/* -------------------------------------- 5. Tela de login */
+.login {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--spacing-md);
 }
 
-.login-card {
+.login__caixa {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--spacing-lg);
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
 }
 
-.login-card button {
-  align-self: stretch;
+.login__caixa h1 { margin: 0 0 var(--spacing-xs); color: var(--color-primary); }
+.login__texto { margin: 0 0 var(--spacing-md); color: var(--color-text-muted); }
+.login__caixa input { max-width: none; }
+
+.login__dica {
+  margin: var(--spacing-md) 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }
 
-/* ---------------------------------------------------------
-   6. Página inicial — busca e listagem
-   --------------------------------------------------------- */
-.search-form {
-  flex-direction: row;
-  align-items: flex-end;
-  flex-wrap: wrap;
+code {
+  background-color: #f1eefa;
+  padding: 0.1rem 0.25rem;
+  border-radius: 4px;
+  font-size: 0.9em;
 }
 
-.search-form div {
-  flex: 1 1 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
+/* --------------------------- 6. Busca, grade e cartões */
+.busca { margin-bottom: var(--spacing-sm); }
+.busca label { display: block; margin-bottom: var(--spacing-xs); font-weight: 600; }
 
-.search-form button {
-  align-self: flex-end;
-}
-
-/* Grid de vídeos: fallback em Flexbox, aprimorado com Grid
-   quando o navegador suporta (fallback gracioso). */
-.video-grid {
-  display: flex;
-  flex-wrap: wrap;
+.grade {
+  display: grid;
   gap: var(--spacing-md);
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 }
 
-@supports (display: grid) {
-  .video-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-}
-
-.video-card {
+.cartao {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--spacing-sm);
-  flex: 1 1 260px;
 }
 
-.video-card h3 {
-  margin-top: 0;
-  font-size: 1.05rem;
-}
-
-.video-card p {
-  margin: 0.2rem 0;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-/* ---------------------------------------------------------
-   7. Página do canal
-   --------------------------------------------------------- */
-.channel-info {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--spacing-md);
-}
-
-.upload-section {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--spacing-md);
-}
-
-.upload-form textarea {
-  resize: vertical;
-  min-height: 90px;
-}
-
-/* ---------------------------------------------------------
-   8. Página do vídeo
-   --------------------------------------------------------- */
-.video-detail {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--spacing-md);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.video-detail video {
+.cartao__capa {
   width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
   border-radius: var(--radius);
-  background-color: #000;
+  background-color: #1a1a1a;
+  color: #fff;
+  font-size: 1.8rem;
+  margin-bottom: var(--spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Estado "curtido", alternado dinamicamente via JavaScript */
-#botao-curtir.curtido {
-  background-color: var(--color-primary-dark);
-}
+.cartao__capa:hover { background-color: #333; }
 
-/* ---------------------------------------------------------
-   9. Media queries — breakpoints responsivos
-   ---------------------------------------------------------
-   Breakpoint 1 (tablet):     max-width: 1024px
-   Breakpoint 2 (smartphone): max-width: 600px
-   --------------------------------------------------------- */
+.cartao__titulo { margin: 0 0 var(--spacing-xs); font-size: 1.05rem; }
+.cartao__titulo a { color: var(--color-text); text-decoration: none; }
+.cartao__titulo a:hover { color: var(--color-primary); text-decoration: underline; }
 
-/* --- Tablet (<=1024px) --- */
-@media (max-width: 1024px) {
-  .page-main {
-    padding: var(--spacing-sm);
-    gap: var(--spacing-md);
-  }
+.cartao__canal { margin: 0; color: var(--color-primary); font-size: 0.9rem; }
+.cartao__data { margin: 0 0 var(--spacing-sm); color: var(--color-text-muted); font-size: 0.85rem; }
 
-  .video-grid {
-    gap: var(--spacing-sm);
-  }
+.cartao__acoes { display: flex; gap: var(--spacing-xs); flex-wrap: wrap; }
+.cartao__acoes button { padding: 0.35rem 0.7rem; font-size: 0.9rem; }
 
-  @supports (display: grid) {
-    .video-grid {
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    }
-  }
-}
-
-/* --- Smartphone (<=600px) --- */
-@media (max-width: 600px) {
-  .header-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-xs);
-  }
-
-  .main-nav .nav-list {
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    width: 100%;
-  }
-
-  .main-nav .nav-list li {
-    margin-left: 0;
-    margin-top: var(--spacing-xs);
-  }
-
-  .main-nav .nav-list li:first-child {
-    margin-top: 0;
-  }
-
-  .search-form {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .search-form div {
-    flex: none;
-  }
-
-  .search-form button {
-    align-self: stretch;
-  }
-
-  @supports (display: grid) {
-    .video-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  button {
-    align-self: stretch;
-  }
-
-  .login-card {
-    padding: var(--spacing-md);
-  }
-}
-
-/* ---------------------------------------------------------
-   10. Estados assíncronos (carregando, erro, sucesso)
-   Inseridos via JavaScript por js/components/status.js
-   --------------------------------------------------------- */
-.status {
-  margin: 0;
-  padding: var(--spacing-sm);
-  border-radius: var(--radius);
-  flex: 1 1 100%;
-  grid-column: 1 / -1;
-}
-
-.status-loading {
-  color: var(--color-text-muted);
+/* ----------------------------------------- 7. Tela do vídeo */
+.video {
   background-color: var(--color-surface);
-  border: 1px dashed var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--spacing-md);
+  max-width: 820px;
 }
 
-.status-error {
-  color: var(--color-error);
+.video__player {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+  border-radius: var(--radius);
+  display: block;
+  margin-bottom: var(--spacing-md);
+}
+
+.video h2 { margin-top: 0; }
+.video__meta { color: var(--color-text-muted); margin: 0 0 var(--spacing-sm); }
+.video__descricao { margin: 0 0 var(--spacing-md); }
+.video__acoes { display: flex; gap: var(--spacing-xs); flex-wrap: wrap; }
+
+/* ------------------------------ 8. Mensagens de estado */
+.status { padding: var(--spacing-sm) 0; }
+.status--carregando { color: var(--color-text-muted); }
+
+.status--erro {
   background-color: #fdecea;
   border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  padding: var(--spacing-sm);
+  color: var(--color-error);
 }
 
-.status-success {
-  color: #1e7e34;
-  background-color: #e8f5e9;
-  border: 1px solid #1e7e34;
+.status--erro p { margin: 0 0 var(--spacing-xs); }
+.status--erro button { border-color: var(--color-error); background-color: var(--color-error); }
+
+.aviso {
+  background-color: #e8f6ee;
+  border: 1px solid var(--color-ok);
+  border-radius: var(--radius);
+  color: var(--color-ok);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  margin: 0 0 var(--spacing-sm);
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.vazio { color: var(--color-text-muted); }
+
+/* ------------------------------------------ 9. Responsivo */
+@media (max-width: 1024px) {
+  .grade { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .pagina { padding: var(--spacing-sm); }
+  .cabecalho__interno { gap: var(--spacing-xs); }
+  .cabecalho__usuario { margin-left: 0; width: 100%; justify-content: space-between; }
+  .grade { grid-template-columns: 1fr; }
 }

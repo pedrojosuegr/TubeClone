@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "TubeClone API",
-    "description": "Coleção da Etapa 06. Suba a API (npm start na pasta server) e execute as requisições na ordem: a pasta \"CRUD\" cria um vídeo, guarda o id em {{videoId}} e o usa nas requisições seguintes.",
+    "name": "TubeClone",
+    "description": "API do TubeClone: login, CRUD de vídeos com upload, curtidas e os casos de erro. Rode na ordem (o login guarda o token que as outras usam). A requisição \"Publicar vídeo\" envia um arquivo: no Postman escolha um .mp4 no campo \"arquivo\"; no Newman use --working-dir numa pasta com um arquivo chamado exemplo.mp4.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,82 +10,36 @@
       "value": "http://localhost:3000"
     },
     {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "canalId",
+      "value": ""
+    },
+    {
       "key": "videoId",
       "value": ""
     }
   ],
   "item": [
     {
-      "name": "CRUD",
+      "name": "Sessão",
       "item": [
         {
-          "name": "Listar vídeos",
+          "name": "Entrar",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/videos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "videos"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Consultar vídeo por id",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/videos/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "videos",
-                "1"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Criar vídeo",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
-                  "var video = pm.response.json();",
-                  "pm.collectionVariables.set('videoId', video.id);",
-                  "pm.test('Retorna o vídeo criado com id', function () { pm.expect(video.id).to.be.a('number'); });",
-                  "pm.test('Header Location aponta para o novo vídeo', function () { pm.response.to.have.header('Location', '/videos/' + video.id); });"
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('devolve token', () => pm.expect(corpo.token).to.be.a('string').and.not.empty);",
+                  "pm.test('devolve usuário e canal', () => { pm.expect(corpo.usuario.email).to.eql('pedro@tubeclone.com'); pm.expect(corpo.canal.id).to.be.a('number'); });",
+                  "pm.collectionVariables.set('token', corpo.token);",
+                  "pm.collectionVariables.set('canalId', corpo.canal.id);"
                 ]
               }
             }
@@ -99,6 +53,123 @@
               }
             ],
             "url": {
+              "raw": "{{baseUrl}}/sessao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessao"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro@tubeclone.com\",\n  \"senha\": \"1234\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD de vídeos",
+      "item": [
+        {
+          "name": "Listar todos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('é uma lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar só do meu canal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('todos são do mesmo canal', () => { const id = Number(pm.collectionVariables.get('canalId')); pm.response.json().forEach(v => pm.expect(v.canalId).to.eql(id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos?canal={{canalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos"
+              ],
+              "query": [
+                {
+                  "key": "canal",
+                  "value": "{{canalId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publicar vídeo (com arquivo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const v = pm.response.json();",
+                  "pm.test('tem id e arquivo', () => { pm.expect(v.id).to.be.a('number'); pm.expect(v.arquivo).to.be.a('string').and.not.empty; });",
+                  "pm.test('cabeçalho Location', () => pm.expect(pm.response.headers.get('Location')).to.eql('/videos/' + v.id));",
+                  "pm.collectionVariables.set('videoId', v.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
               "raw": "{{baseUrl}}/videos",
               "host": [
                 "{{baseUrl}}"
@@ -108,26 +179,71 @@
               ]
             },
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Aprendendo APIs REST\",\n  \"descricao\": \"Primeiro vídeo sobre APIs\",\n  \"canal\": \"Canal de Pedro\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "titulo",
+                  "value": "Vídeo criado pelo Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "descricao",
+                  "value": "Enviado durante os testes da coleção.",
+                  "type": "text"
+                },
+                {
+                  "key": "arquivo",
+                  "type": "file",
+                  "src": "exemplo.mp4"
                 }
-              }
+              ]
             }
           }
         },
         {
-          "name": "Alterar vídeo (PUT)",
+          "name": "Consultar o vídeo criado",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Título foi alterado', function () { pm.expect(pm.response.json().titulo).to.eql('Aprendendo APIs REST (editado)'); });"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('é o vídeo criado', () => pm.expect(pm.response.json().titulo).to.eql('Vídeo criado pelo Postman'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/{{videoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "{{videoId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Alterar o vídeo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('o título mudou', () => pm.expect(pm.response.json().titulo).to.eql('Vídeo do Postman (editado)'));"
                 ]
               }
             }
@@ -135,6 +251,10 @@
           "request": {
             "method": "PUT",
             "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
@@ -152,31 +272,101 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Aprendendo APIs REST (editado)\",\n  \"descricao\": \"Descrição atualizada\",\n  \"canal\": \"Canal de Pedro\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
+              "raw": "{\n  \"titulo\": \"Vídeo do Postman (editado)\",\n  \"descricao\": \"Descrição atualizada.\"\n}"
             }
           }
         },
         {
-          "name": "Excluir vídeo",
+          "name": "Curtir",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ficou curtido', () => { const v = pm.response.json(); pm.expect(v.curtiu).to.eql(true); pm.expect(v.curtidas).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/{{videoId}}/curtida",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "{{videoId}}",
+                "curtida"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Descurtir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('deixou de ser curtido', () => { const v = pm.response.json(); pm.expect(v.curtiu).to.eql(false); pm.expect(v.curtidas).to.eql(0); });"
                 ]
               }
             }
           ],
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/{{videoId}}/curtida",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "{{videoId}}",
+                "curtida"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir o vídeo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/videos/{{videoId}}",
               "host": [
@@ -190,21 +380,27 @@
           }
         },
         {
-          "name": "Consultar vídeo excluído",
+          "name": "Consultar o vídeo excluído",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('código do erro', () => pm.expect(pm.response.json().erro.codigo).to.eql('VIDEO_NAO_ENCONTRADO'));"
                 ]
               }
             }
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/videos/{{videoId}}",
               "host": [
@@ -223,15 +419,15 @@
       "name": "Erros",
       "item": [
         {
-          "name": "Criar vídeo com dados inválidos",
+          "name": "Login com senha errada",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Erro no formato padrão', function () { var e = pm.response.json().erro; pm.expect(e.codigo).to.eql('VALIDACAO'); pm.expect(e.detalhes).to.have.property('titulo'); pm.expect(e.detalhes).to.have.property('canal'); });"
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('código do erro', () => pm.expect(pm.response.json().erro.codigo).to.eql('CREDENCIAIS_INVALIDAS'));"
                 ]
               }
             }
@@ -245,6 +441,83 @@
               }
             ],
             "url": {
+              "raw": "{{baseUrl}}/sessao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessao"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro@tubeclone.com\",\n  \"senha\": \"errada\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Publicar sem estar logado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('código do erro', () => pm.expect(pm.response.json().erro.codigo).to.eql('NAO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "titulo",
+                  "value": "Sem token",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publicar sem título e sem arquivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "const erro = pm.response.json().erro;",
+                  "pm.test('código do erro', () => pm.expect(erro.codigo).to.eql('VALIDACAO'));",
+                  "pm.test('aponta os dois campos', () => { pm.expect(erro.detalhes).to.have.property('titulo'); pm.expect(erro.detalhes).to.have.property('arquivo'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
               "raw": "{{baseUrl}}/videos",
               "host": [
                 "{{baseUrl}}"
@@ -254,60 +527,115 @@
               ]
             },
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"ok\",\n  \"canal\": \"\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "descricao",
+                  "value": "só a descrição",
+                  "type": "text"
                 }
-              }
-            }
-          }
-        },
-        {
-          "name": "Id inexistente",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/videos/999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "videos",
-                "999"
               ]
             }
           }
         },
         {
-          "name": "Id inválido",
+          "name": "Alterar vídeo de outro canal",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('código do erro', () => pm.expect(pm.response.json().erro.codigo).to.eql('NAO_E_DONO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Tentando editar o que não é meu\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Consultar id inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('código do erro', () => pm.expect(pm.response.json().erro.codigo).to.eql('VIDEO_NAO_ENCONTRADO'));"
                 ]
               }
             }
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar id inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('código do erro', () => pm.expect(pm.response.json().erro.codigo).to.eql('ID_INVALIDO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/videos/abc",
               "host": [
