@@ -2,6 +2,8 @@
 // Monta a aplicação Express (sem abrir a porta — isso fica em server.js).
 import express from 'express';
 import multer from 'multer';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import videosRouter from './routes/videos.js';
 import sessaoRouter from './routes/sessao.js';
 import { enviarErro } from './erro.js';
@@ -29,6 +31,12 @@ app.use('/arquivos', express.static(pastaVideos));
 
 app.use('/sessao', sessaoRouter);
 app.use('/videos', videosRouter);
+
+// O próprio servidor entrega o front-end: abrir http://localhost:3000 já
+// mostra a aplicação, sem precisar de um segundo servidor para os arquivos.
+// Fica depois das rotas da API para nunca passar na frente delas.
+const pastaCliente = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client');
+app.use(express.static(pastaCliente));
 
 // Rota inexistente
 app.use((req, res) => {

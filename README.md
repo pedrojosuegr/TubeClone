@@ -112,9 +112,8 @@ Um usuário possui um canal; um canal contém vários vídeos; um usuário curte
 ### Requisitos
 
 - **Node.js 22 ou superior** (confira com `node -v`). O `better-sqlite3` exige essa versão.
-- Um servidor estático para o front-end. O projeto foi desenvolvido com a extensão **Live Server** do VS Code.
 
-### 1. API
+### Subir a aplicação
 
 ```bash
 cd server
@@ -122,11 +121,11 @@ npm install
 npm start
 ```
 
-A API sobe em `http://localhost:3000`. Na primeira execução o banco é criado em `server/data/tubeclone.db`, com dois usuários, dois canais e cinco vídeos de exemplo, e os arquivos de exemplo são copiados para `server/data/videos/`. Para recriar tudo do zero, pare o servidor e apague a pasta `server/data/`.
+Depois é só abrir **`http://localhost:3000`** no navegador.
 
-### 2. Interface
+O mesmo servidor entrega a API e os arquivos do front-end, então há **um processo e uma porta só**. Na primeira execução o banco é criado em `server/data/tubeclone.db`, com dois usuários, dois canais e cinco vídeos de exemplo, e os arquivos de exemplo são copiados para `server/data/videos/`. Para recriar tudo do zero, pare o servidor e apague a pasta `server/data/`.
 
-Abra `client/index.html` com o Live Server (botão **Go Live** do VS Code), normalmente em `http://localhost:5500`. A API precisa estar rodando: todos os dados vêm dela.
+> **Sobre o Live Server:** dá para servir o `client/` por ele também, em `http://localhost:5500` — o CORS está configurado para isso. Mas o Live Server recarrega a página sempre que algum arquivo do projeto muda, e **toda gravação no banco muda um arquivo**: curtir, publicar ou até entrar faz a página recarregar sozinha e voltar para o início. Se quiser usá-lo mesmo assim, o `.vscode/settings.json` do projeto já manda ignorar `server/data/`.
 
 ### Usuários de teste
 

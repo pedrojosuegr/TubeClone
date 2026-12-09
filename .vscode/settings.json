@@ -1,0 +1,7 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    "**/server/data/**",
+    "**/node_modules/**",
+    "**/.git/**"
+  ]
+}

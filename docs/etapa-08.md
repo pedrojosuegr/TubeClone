@@ -29,10 +29,12 @@ Para que a aplicação fizesse sentido de ponta a ponta, esta etapa também fech
 ```bash
 cd server
 npm install        # precisa de Node.js 22 ou superior
-npm start          # API em http://localhost:3000
+npm start
 ```
 
-Depois, abra `client/index.html` com o Live Server do VS Code (botão **Go Live**), normalmente em `http://localhost:5500`.
+Depois é só abrir **`http://localhost:3000`**: o mesmo servidor entrega a API e os arquivos do front-end, então há um processo e uma porta só.
+
+O `client/` também pode ser servido pelo Live Server, em outra porta — o CORS está configurado para isso. Mas o Live Server recarrega a página a cada mudança de arquivo, e toda gravação no banco muda o arquivo `tubeclone.db`, que fica dentro do projeto: curtir, publicar ou entrar faria a página recarregar sozinha. O `.vscode/settings.json` do projeto manda ignorar `server/data/`, o que resolve.
 
 Usuários criados junto com o banco, para testar:
 
@@ -146,7 +148,7 @@ Evidências em `docs/evidencias/etapa-08/`.
 | 8 | **Criar** | Upload do `.mp4` por `POST /videos`; o vídeo aparece na lista na hora | `08-canal-publicado.png` |
 | 9 | **Editar** | `PUT /videos/:id` | `09-canal-editado.png` |
 | 10 | **Excluir** | `DELETE /videos/:id`; o registro e o arquivo são apagados | `10-canal-excluido.png` |
-| 11 | Erro | Com a API parada, a tela mostra a falha e oferece "Tentar de novo" | `11-erro-api-fora.png` |
+| 11 | Erro | Com a página aberta e a API parada, navegar mostra a falha e oferece "Tentar de novo" | `11-erro-api-fora.png` |
 
 Também foi conferido, pela própria API: que a edição e a exclusão chegaram ao banco, que o arquivo enviado é servido com `Content-Type: video/mp4`, que o arquivo some do disco ao excluir o vídeo, que um vídeo de outro canal não mostra os botões de editar e excluir, e que a sessão sobrevive ao recarregar a página.
 

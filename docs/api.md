@@ -4,6 +4,8 @@ Estado da API depois da Etapa 08. O desenho original está em `docs/etapa-06.md`
 
 Endereço base: `http://localhost:3000`
 
+O mesmo servidor também entrega os arquivos do front-end: qualquer caminho que não seja das rotas abaixo cai no `client/`.
+
 ## Autenticação
 
 Consultar é público. Publicar, alterar, excluir e curtir exigem login.
